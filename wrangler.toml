@@ -1,0 +1,10 @@
+name = "ly-multi-inbox-test"
+main = "worker.js"
+compatibility_date = "2026-12-14"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ly-inbox-test"
+database_id = "00000000-0000-4000-8000-000000000001"
+migrations_dir = "migrations"
