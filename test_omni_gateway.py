@@ -41,7 +41,19 @@ class GatewayTests(unittest.TestCase):
         self.assertIsNone(parse_inbound(nontext))
     def test_unknown_age_flags_human(self):
         ingest(event(text="tenho 17 anos"), self.db)
-        self.assertEqual(list_inbox(self.db)[0]["intent"], "menoridade")
+        row = list_inbox(self.db)[0]
+        self.assertEqual(row["intent"], "menoridade")
+        self.assertTrue(row["needs_human"])
+    def test_optout_suppresses_future_reply_drafts(self):
+        first = ingest(event(mid="stop", text="pare"), self.db)
+        second = ingest(event(mid="after", text="oi de novo"), self.db)
+        self.assertEqual(first["status"], "DRAFT")
+        self.assertEqual(second["status"], "SUPPRESSED")
+        rows = {r["message_id"]: r for r in list_inbox(self.db)}
+        self.assertEqual(rows["after"]["reply_draft"], "")
+    def test_missing_from_me_is_ignored(self):
+        e = event(); del e["message"]["metadata"]["from_me"]
+        self.assertIsNone(parse_inbound(e))
 
 if __name__ == "__main__":
     unittest.main()

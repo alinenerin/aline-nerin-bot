@@ -83,7 +83,7 @@ def reply_for(text, memory=None, conversation_id="local"):
     if intent == "opt_out":
         memory.opt_out(conversation_id); answer = "tudo bem, bb 🩷 se cuida. não vou mais te chamar."
     elif intent == "menoridade":
-        answer = "não posso continuar essa conversa. se cuida."
+        answer = "não posso continuar essa conversa. se cuida."; human = True
     elif intent == "comprovante":
         answer = "recebi sua mensagem 🩷 o pagamento precisa ser conferido antes da liberação. vou encaminhar pra verificação manual."; human = True
     elif intent == "desconfianca":

@@ -16,7 +16,7 @@ def test_core_flows():
     assert run('pare, não quero mais', 'opt_out').startswith('tudo bem')
     assert run('enviei o comprovante', 'comprovante', human=True).startswith('recebi')
     assert run('parece golpe', 'desconfianca').startswith('entendo')
-    assert run('tenho 17 anos', 'menoridade').startswith('não posso')
+    assert run('tenho 17 anos', 'menoridade', human=True).startswith('não posso')
 
 
 if __name__ == '__main__':

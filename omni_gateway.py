@@ -33,7 +33,8 @@ def parse_inbound(payload):
     if not isinstance(msg, dict):
         return None
     metadata = msg.get("metadata") or {}
-    if metadata.get("from_me") is True:
+    # Fail closed: only process events explicitly marked as received from contact.
+    if metadata.get("from_me") is not False:
         return None
     channel_id = msg.get("channel_id")
     sender = msg.get("sender") or {}
@@ -67,6 +68,16 @@ def ingest(payload, db_path):
             db.rollback()
             return {"accepted": True, "duplicate": True}
         memory = LyMemory(db_path + ".memory")
+        if memory.opted_out(conv_id):
+            cur = db.execute("""INSERT OR IGNORE INTO inbound
+              (message_id, channel_id, sender_id, conversation_id, message_text,
+               reply_draft, intent, needs_human, received_at, status)
+              VALUES (?, ?, ?, ?, ?, '', 'opt_out', 0, ?, 'SUPPRESSED')""",
+              (event["message_id"], event["channel_id"], event["sender_id"], conv_id,
+               event["text"], time.time()))
+            db.commit()
+            return {"accepted": cur.rowcount == 1, "duplicate": cur.rowcount != 1,
+                    "status": "SUPPRESSED", "needs_human": False}
         result = reply_for(event["text"], memory, conv_id)
         cur = db.execute("""INSERT OR IGNORE INTO inbound
           (message_id, channel_id, sender_id, conversation_id, message_text,
