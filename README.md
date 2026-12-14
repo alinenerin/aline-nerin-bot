@@ -1,17 +1,24 @@
-# Ly — núcleo de atendimento
+# Ly — caixa de entrada assistida para Omni
 
-Esta branch contém apenas o núcleo comercial da Ly. A integração com Telegram e WhatsApp fica separada e só será ativada depois dos testes.
+Esta branch prepara a recepção de webhooks Omni para múltiplos canais/números, com escopo de conversa `channel_id + sender.identifier`, deduplicação SQLite e rascunho determinístico da resposta.
 
-## Regras atuais
-- Pack: R$ 25 — 25 fotos, 75 vídeos e vídeo chamada combinada.
-- VIP: R$ 39,90 — pagamento único, acesso permanente ao grupo, fotos, vídeos e vídeos ao vivo dentro do grupo.
-- O Pack é entregue por um link privado do Google Drive após validação do pagamento.
-- Pagamento e comprovante exigem validação antes da liberação.
-- Opt-out encerra o contato.
-- Menoridade, reclamação e reembolso são encaminhados/encerrados.
+## Estado seguro desta etapa
+- Receive-only: nenhum endpoint envia mensagens ao WhatsApp.
+- Webhook e caixa de entrada exigem chaves separadas em headers `X-API-Key`.
+- Mensagens próprias, duplicadas e eventos sem texto são ignorados.
+- Comprovantes, pagamento, chamada e casos sensíveis ficam marcados para revisão humana.
+- A versão não está implantada nem conectada ao canal; não coloque secrets no GitHub.
 
-## Memória
-`ly_core.py` usa SQLite para manter mensagens recentes, oferta apresentada e opt-out por conversa. Não usar armazenamento temporário em produção.
+## Rotas
+- `GET /health`
+- `POST /webhook` — receber payload Omni `DEFAULT`, header `X-API-Key` igual a `LY_OMNI_WEBHOOK_KEY`.
+- `GET /inbox` — consultar mensagens e rascunhos, header `X-API-Key` igual a `LY_INBOX_KEY`.
+- `GET /inbox/{message_id}` — consultar um item autenticado.
 
-## Segurança
-Não guardar tokens, chaves Pix, sessões ou credenciais no código. Use variáveis de ambiente/secret manager. Esta branch não faz deploy nem envia mensagens.
+Configure `LY_DB_PATH` em disco persistente. Use HTTPS. No Omni, registre webhook de canal com evento de mensagem recebida, formato `DEFAULT` e autenticação API_KEY. Não configure até implantar e testar o endpoint protegido.
+
+## Testes locais
+`python3 -m unittest test_omni_gateway.py` e `python3 test_ly_core.py`.
+
+## Não é uma operação para 50 números ainda
+O roteamento aceita múltiplos `channel_id`, mas capacidade, custos, requisitos comerciais e onboarding dos canais precisam ser confirmados com a Omni. Não escaneie QR nem ative produção em massa nesta etapa.

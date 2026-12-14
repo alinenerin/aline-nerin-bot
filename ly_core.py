@@ -1,17 +1,28 @@
-"""Núcleo comercial da Ly, sem integração de canal.
-
-A camada de Telegram/WhatsApp deve chamar `reply_for` depois de validar
-consentimento e aplicar rate limit. Nenhum segredo fica neste arquivo.
-"""
+"""Núcleo comercial da Ly, sem execução de mensagens no canal."""
 from dataclasses import dataclass
 from pathlib import Path
-import json
+import os
 import re
 import sqlite3
 import time
 
-PACK_PRICE = "R$ 25"
-VIP_PRICE = "R$ 39,90"
+PACK_PRICE = os.getenv("LY_PACK_PRICE", "R$ 15")
+VIP_PRICE = os.getenv("LY_VIP_PRICE", "R$ 29,90")
+
+WELCOME = """oii, bb 😏 seja bem-vindo ao meu cantinho reservado 🩷
+
+se vc quer algo especial pra curtir com calma, escolhe a opção que combina mais com vc:
+
+📦 PACK — {pack_price}
+25 fotos, 75 vídeos e uma videochamada combinada 😏
+
+💎 VIP — {vip_price}
+pagamento único, sem mensalidade, com acesso permanente ao grupo, fotos, vídeos e vídeos ao vivo 🩷
+
+quer um conteúdo fechado e completo? escolhe o PACK.
+quer acompanhar tudo de pertinho e continuar recebendo novidades? entra no VIP.
+
+me diz qual vc quer conhecer melhor: PACK ou VIP? 💋""".format(pack_price=PACK_PRICE, vip_price=VIP_PRICE)
 
 @dataclass
 class Reply:
@@ -44,49 +55,52 @@ class LyMemory:
         return bool(row and row[0])
 
     def opt_out(self, conversation_id):
-        self.db.execute("UPDATE conversations SET opt_out=1, updated=? WHERE id=?", (time.time(), conversation_id))
+        self.db.execute("INSERT INTO conversations(id, opt_out, updated) VALUES (?, 1, ?) ON CONFLICT(id) DO UPDATE SET opt_out=1, updated=excluded.updated", (conversation_id, time.time()))
         self.db.commit()
 
 
 def classify(text):
     t = text.lower().strip()
-    if any(x in t for x in ("não quero", "nao quero", "stop", "remover")) or re.search(r"\bpare\b", t): return "opt_out"
-    if any(x in t for x in ("comprovante", "paguei", "pagamento feito")): return "comprovante"
-    if any(x in t for x in ("golpe", "fake", "fraude", "confiável", "confiavel")): return "desconfianca"
+    if any(x in t for x in ("não quero", "nao quero", "stop", "remover", "unsubscribe")) or re.search(r"\bpare\b", t): return "opt_out"
+    if any(x in t for x in ("comprovante", "paguei", "pagamento feito", "payment sent")): return "comprovante"
+    if any(x in t for x in ("golpe", "fake", "fraude", "confiável", "confiavel", "scam")): return "desconfianca"
     if any(x in t for x in ("amostra", "prévia", "previa", "prova", "mostra")): return "amostra"
+    if any(x in t for x in ("videochamada", "vídeo chamada", "video chamada", "chamada privada", "video call")): return "videochamada"
     if any(x in t for x in ("vip", "grupo", "diário", "diario")): return "vip"
     if any(x in t for x in ("pack", "25 fotos", "75 vídeos", "75 videos")): return "pack"
-    if any(x in t for x in ("pix", "vou pagar", "pagar agora")): return "pagamento"
-    if any(x in t for x in ("menor", "17 anos", "16 anos", "15 anos")): return "menoridade"
+    if any(x in t for x in ("pix", "vou pagar", "pagar agora", "pay now")): return "pagamento"
+    if any(x in t for x in ("menor", "17 anos", "16 anos", "15 anos", "14 anos", "13 anos", "12 anos", "11 anos", "10 anos", "underage", "i'm 17", "im 17")): return "menoridade"
     return "geral"
 
 
 def reply_for(text, memory=None, conversation_id="local"):
-    """Retorna uma resposta determinística segura para testes do fluxo."""
+    """Retorna rascunho determinístico; pagamento/acesso exigem validação humana."""
     memory = memory or LyMemory(":memory:")
     intent = classify(text)
     if memory.opted_out(conversation_id): return Reply("tudo bem, bb 🩷 não vou mais te chamar.", intent)
     memory.add(conversation_id, "user", text)
+    human = False
     if intent == "opt_out":
         memory.opt_out(conversation_id); answer = "tudo bem, bb 🩷 se cuida. não vou mais te chamar."
     elif intent == "menoridade":
         answer = "não posso continuar essa conversa. se cuida."
     elif intent == "comprovante":
-        answer = "recebi, vida 🩷 vou verificar e já te mando tuuudinho, bb 😍"; human = True
+        answer = "recebi sua mensagem 🩷 o pagamento precisa ser conferido antes da liberação. vou encaminhar pra verificação manual."; human = True
     elif intent == "desconfianca":
-        answer = "entendo sua preocupação, bb 🩷 posso te mandar uma amostra pra vc conhecer o estilo. o pack completo é liberado depois que o pagamento for validado, tudo certinho e sem surpresa 😏"
+        answer = "entendo sua preocupação, anjo. prefiro deixar tudo bem claro antes de qualquer pagamento e não quero que vc faça nada sem se sentir confortável."
     elif intent == "amostra":
-        answer = "sim, bb, posso te mandar uma amostra pra vc conhecer o estilo 🩷 o pack completo é liberado depois que o pagamento for validado, tudo certinho e sem surpresa 😏"
+        answer = "ainda não tenho uma amostra cadastrada pra enviar, bb 🩷 posso te explicar direitinho o que vem no pack."
+    elif intent == "videochamada":
+        answer = "a videochamada do pack é combinada à parte; preciso confirmar disponibilidade e detalhes antes de te passar certinho 🩷"; human = True
     elif intent == "pack":
         memory.set_offer(conversation_id, "pack")
-        answer = "meu pack custa R$ 25 e vem com 25 fotos, 75 vídeos e uma vídeo chamada combinada 😏"
+        answer = f"o pack custa {PACK_PRICE} e vem com 25 fotos, 75 vídeos e uma videochamada combinada 😏"
     elif intent == "vip":
         memory.set_offer(conversation_id, "vip")
-        answer = "o vip custa R$ 39,90 em pagamento único, sem mensalidade 🩷 vc fica com acesso permanente ao grupo, com fotos, vídeos e vídeos ao vivo dentro do grupo 😏"
+        answer = f"o vip custa {VIP_PRICE} em pagamento único, sem mensalidade 🩷 vc fica com acesso permanente ao grupo, com fotos, vídeos e vídeos ao vivo 😏"
     elif intent == "pagamento":
-        answer = "perfeito, vida 🩷 vou te passar meu Pix, bb, pode ser? depois que fizer, me envie o comprovante que eu libero seu acesso."
-        human = True
+        answer = "posso encaminhar seu interesse pra concluir a compra 🩷 não envie dados bancários nem códigos por aqui. a liberação acontece só depois da confirmação do pagamento."; human = True
     else:
-        answer = "oii bb 🩷 tudo bem? vc quer conhecer meu pack ou saber do vip?"
+        answer = WELCOME
     memory.add(conversation_id, "assistant", answer)
-    return Reply(answer, intent, locals().get("human", False))
+    return Reply(answer, intent, human)

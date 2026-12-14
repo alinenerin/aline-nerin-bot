@@ -4,8 +4,8 @@ Os valores reais devem ser fornecidos por variáveis de ambiente no servidor.
 """
 import os
 
-PACK_PRICE = os.getenv("LY_PACK_PRICE", "R$ 25")
-VIP_PRICE = os.getenv("LY_VIP_PRICE", "R$ 39,90")
+PACK_PRICE = os.getenv("LY_PACK_PRICE", "R$ 15")
+VIP_PRICE = os.getenv("LY_VIP_PRICE", "R$ 29,90")
 PIX_KEY = os.getenv("LY_PIX_KEY", "")
 VIP_GROUP_LINK = os.getenv("LY_VIP_GROUP_LINK", "")
 PACK_LINK = os.getenv("LY_PACK_LINK", "")

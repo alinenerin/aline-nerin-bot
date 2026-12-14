@@ -1,13 +1,13 @@
 # Configuração comercial Ly — versão 1.0
 
 ## Pack
-- Preço: R$ 25
+- Preço: R$ 15
 - Entrega: link privado do Google Drive, enviado somente depois da validação do pagamento.
 - Conteúdo: 25 fotos, 75 vídeos e uma vídeo chamada combinada.
 - Amostra: será cadastrada posteriormente pela responsável.
 
 ## VIP
-- Preço: R$ 39,90
+- Preço: R$ 29,90
 - Cobrança: pagamento único.
 - Acesso: permanente, sem mensalidade.
 - Entrega: link do grupo VIP cadastrado posteriormente.
