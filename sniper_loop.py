@@ -14,11 +14,11 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 sys.path.insert(0, '/app/state/6c99feb7-c22c-4fd6-9458-8f9bbea1db3e/work/libs/api_faria')
 
 IQ_EMAIL     = 'laiane.aline@gmail.com'
-IQ_PASS      = 'alineegui95'
+IQ_PASS = os.getenv("IQ_PASS", "")
 ACCOUNT_TYPE = 'PRACTICE'
 PAYOUT_MIN   = 0.80
 VALOR_PCT    = 0.02
-TG_TOKEN     = '8684280689:AAE0UaKDQmJfkGVndzCI8uQPt6I2YCX6iyg'
+TG_TOKEN = os.getenv("TG_TOKEN", "")
 TG_CHAT_ID   = '5911742397'
 
 # ── SCORE: mínimo rebaixado de 120 para 100

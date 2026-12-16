@@ -4,11 +4,12 @@ from telethon.sessions import StringSession
 from aiohttp import web
 
 # CONFIGURAÇÕES DE ACESSO
-API_ID, API_HASH = 26569107, '997034c44917a26f3458a0e285816997'
-SESSION_STRING = '1AZWarzUBuxaOZ4K0vnFn7_xiaZfNWYjfvxPZMUfDJc7zRzSW20W0RvWKZuBJX3ud8iCH1gEp4IUHiokwCRmTx491dpyWmqp5IWdVsKuYgAgotyqYKU-B1wIgHv85Ql44_N5BW7S7NA4CsevXYYgwjFTmv9YvoyjgCxCDjf9RkzWkKnYKLIKhGY_iaCrKexylyKyOupxaKkfC5Td6mRlUIYMde2NJqWB3yUrbsf-FNkG9A0m6ZPULlLGpJO9lvP2RrPxIWMe9MWMXUzuREf_f9YNnvk5hfSfP7blGhc22SKBVe4CLtZCn3J45jXvWul2JnOcpiA4kGkALqh6RMhda5skYDQSG_KI='
+API_ID, API_HASH = 26569107, os.getenv("TELEGRAM_API_HASH", "")
+SESSION_STRING = os.getenv("TELEGRAM_SESSION_STRING", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 PORT = int(os.getenv("PORT", 8080))
-PIX, SAMPLE = '17981028959', 'media/1783537400381.jpg'
+PIX = os.getenv("PIX_KEY", "")
+SAMPLE = 'media/1783537400381.jpg'
 
 logging.basicConfig(level=logging.INFO)
 client = TelegramClient(StringSession(SESSION_STRING), API_ID, API_HASH)

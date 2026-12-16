@@ -1,3 +1,4 @@
+import os
 # ══════════════════════════════════════════════════════════════════
 #  SNIPER V10 — PAINEL DE CONTROLE CENTRAL
 #  Calibração v4 — 28/06/2026
@@ -6,10 +7,10 @@
 
 # ── CREDENCIAIS ───────────────────────────────────────────────────
 IQ_EMAIL      = "laiane.aline@gmail.com"
-IQ_PASS       = "alineegui95"
-TG_TOKEN      = "8684280689:AAE0UaKDQmJfkGVndzCI8uQPt6I2YCX6iyg"
+IQ_PASS = os.getenv("IQ_PASS", "")
+TG_TOKEN = os.getenv("TG_TOKEN", "")
 TG_CHAT       = "5911742397"
-TWELVE_API    = "1be0b948fb1c48bb997e350c542edafd"
+TWELVE_API = os.getenv("TWELVE_API", "")
 
 # ── MODO DE OPERAÇÃO ──────────────────────────────────────────────
 EXECUCAO_ATIVA = False   # False = só avisa Telegram | True = clica IQ Option
